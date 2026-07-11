@@ -38,6 +38,13 @@ def create_access_token(username: str, user_id: int, expires_delta: timedelta):
 @router.post("/", status_code=status.HTTP_201_CREATED, response_model=MessageResponse)
 async def create_user(create_user_request: UserCreateRequest, db: db_dependency):
     try:
+        existing_user = db.query(User).filter(User.username == create_user_request.username).first()
+        if existing_user:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Username already taken",
+            )
+
         create_user_model = User(
             username=create_user_request.username,
             hashed_password=bcrypt_context.hash(create_user_request.password),
@@ -46,6 +53,8 @@ async def create_user(create_user_request: UserCreateRequest, db: db_dependency)
         db.commit()
         db.refresh(create_user_model)
         return MessageResponse(message="User created successfully")
+    except HTTPException:
+        raise
     except Exception as exc:
         db.rollback()
         raise HTTPException(
