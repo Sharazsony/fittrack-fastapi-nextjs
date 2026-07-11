@@ -1,3 +1,4 @@
+from pathlib import Path
 from typing import Annotated
 from sqlalchemy.orm import Session
 from fastapi import Depends, HTTPException, status
@@ -8,7 +9,7 @@ from dotenv import load_dotenv
 import os
 from .database import SessionLocal
 
-load_dotenv()
+load_dotenv(Path(__file__).resolve().parent / ".env")
 
 SECRET_KEY = os.getenv("AUTH_SECRET_KEY")
 ALGORITHM = os.getenv("AUTH_ALGORITHM")
@@ -50,8 +51,17 @@ async def get_current_user(token: oauth2_bearer_dependency):
                 detail="Invalid authentication credentials"
             )
         return {"username": username, "user_id": user_id}
-    except JWTError:
+    except JWTError as exc:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid authentication credentials"
-        )
+            detail="Invalid authentication credentials",
+        ) from exc
+
+
+# oauth2_bearer()
+#         ↓
+# get_current_user()
+#         ↓
+# get_workouts()
+
+user_dependency = Annotated[dict, Depends(get_current_user)]

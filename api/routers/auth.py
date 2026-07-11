@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel
@@ -9,14 +10,14 @@ import os
 from ..model import User
 from ..deps import db_dependency, bcrypt_context
 
-load_dotenv()
+load_dotenv(Path(__file__).resolve().parents[1] / ".env")
 
 router = APIRouter(
     prefix="/auth",
     tags=["auth"],
 )
-SECRET_KEY = os.getenv("AUTH_SECRET_KEY", "dev-secret-key")
-ALGORITHM = os.getenv("AUTH_ALGORITHM", "HS256")
+SECRET_KEY = os.getenv("AUTH_SECRET_KEY")
+ALGORITHM = os.getenv("AUTH_ALGORITHM")
 
 
 class UserCreateRequest(BaseModel):
