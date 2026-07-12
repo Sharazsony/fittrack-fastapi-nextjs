@@ -53,13 +53,16 @@ export default function Home() {
         setWorkouts(workoutsResponse.data || []);
         setRoutines(routinesResponse.data || []);
       } catch (err) {
-        console.error("Failed to load data", err);
+        if (axios.isAxiosError(err) && err.response?.status === 401) {
+          logout();
+          return;
+        }
         setError("Unable to load workouts and routines right now.");
       }
     };
 
     fetchData();
-  }, [user]);
+  }, [user, logout]);
 
   const handleCreateWorkout = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -170,9 +173,14 @@ export default function Home() {
             <h1 className="h3 mb-1">Workout Tracker</h1>
             <p className="text-muted mb-0">Create workouts, group them into routines, and manage them from one place.</p>
           </div>
-          <button className="btn btn-outline-danger btn-sm" onClick={logout}>
-            Logout
-          </button>
+          <div className="d-flex gap-2">
+            <a href="/challenges" className="btn btn-outline-primary btn-sm">
+              Daily Challenges
+            </a>
+            <button className="btn btn-outline-danger btn-sm" onClick={logout}>
+              Logout
+            </button>
+          </div>
         </div>
 
         {error ? <div className="alert alert-danger">{error}</div> : null}

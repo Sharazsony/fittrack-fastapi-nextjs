@@ -1,12 +1,12 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from .database import engine, Base
-from .routers import auth,workouts, routines
+from .database import initialize_database
+from .routers import auth,workouts, routines, challenges, live_sync
 
 
 app = FastAPI()
 
-Base.metadata.create_all(bind=engine)
+initialize_database()
 
 app.add_middleware(
     CORSMiddleware,
@@ -25,3 +25,5 @@ def health_check():
 app.include_router(auth.router)
 app.include_router(workouts.router)
 app.include_router(routines.router)
+app.include_router(challenges.router)
+app.include_router(live_sync.router)
